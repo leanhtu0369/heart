@@ -1,387 +1,1298 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
-<html>
+<!doctype html>
+<html lang="vi" class="no-scroll">
   <head>
-    <title>Heart</title>
-    <meta name="Generator" content="EditPlus" />
-    <meta name="Author" content="" />
-    <meta name="Keywords" content="" />
-    <meta name="Description" content="" />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gửi người anh thương... | Lời xin lỗi chân thành</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts with Vietnamese support -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Dancing+Script:wght@500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
 
     <style>
-      html,
-      body {
-        height: 100%;
-        padding: 0;
-        margin: 0;
-        background: #000;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+      /* Color palette & typography tokens */
+      :root {
+        --bg-cream: #fff9f5;
+        --bg-blush: #fceae8;
+        --text-wine: #5c3a3e;
+        --text-soft: #7d5a5f;
+        --accent-rose: #d9828e;
+        --accent-rose-dark: #c0606e;
+        --card-white: rgba(255, 255, 255, 0.88);
       }
 
-      .box {
+      html {
+        scroll-behavior: smooth;
+      }
+
+      /* Lock scroll while the envelope overlay is closed */
+      html.no-scroll,
+      body.no-scroll {
+        overflow: hidden;
+        height: 100vh;
+        height: 100dvh;
+        touch-action: none;
+      }
+
+      body {
+        font-family: "Be Vietnam Pro", sans-serif;
+        background: linear-gradient(
+          135deg,
+          var(--bg-cream) 0%,
+          #fdeef0 50%,
+          #f9e3e6 100%
+        );
+        color: var(--text-wine);
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      .font-script {
+        font-family: "Dancing Script", cursive;
+      }
+
+      .font-serif-vn {
+        font-family: "Playfair Display", serif;
+      }
+
+      /* Fullscreen canvas layers */
+      #petals-canvas,
+      #confetti-canvas {
+        position: fixed;
+        inset: 0;
         width: 100%;
-        position: absolute;
-        top: 50%;
-        left: 50%;
-        transform: translate(-50%, -50%);
+        height: 100%;
+        pointer-events: none;
+      }
+
+      #petals-canvas {
+        z-index: 10;
+      }
+
+      #confetti-canvas {
+        z-index: 100;
+      }
+
+      /* Envelope intro overlay */
+      #envelope-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 50;
+        background: linear-gradient(160deg, #fff5f6 0%, #f8e1e4 100%);
         display: flex;
         flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition:
+          opacity 1s ease,
+          visibility 1s ease,
+          transform 1s ease;
       }
 
-      canvas {
-        position: absolute;
-        width: 100%;
-        height: 100%;
+      #envelope-overlay.opened {
+        opacity: 0;
+        visibility: hidden;
+        transform: scale(1.08);
+        pointer-events: none;
       }
-      #pinkboard {
+
+      .envelope-wrapper {
         position: relative;
-        margin: auto;
-        height: 500px;
-        width: 500px;
-        animation: animate 1.3s infinite;
+        width: 300px;
+        height: 200px;
+        background: #f5d0d5;
+        border-radius: 12px;
+        box-shadow: 0 20px 50px rgba(192, 96, 110, 0.22);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: transform 0.4s ease;
+        animation: floatEnvelope 3.5s ease-in-out infinite;
       }
 
-      #pinkboard:before,
-      #pinkboard:after {
-        content: '';
+      .envelope-wrapper:hover {
+        transform: translateY(-6px) scale(1.02);
+      }
+
+      .envelope-flap {
         position: absolute;
-        background: #ff5ca4;
-        width: 100px;
-        height: 160px;
-        border-top-left-radius: 50px;
-        border-top-right-radius: 50px;
-      }
-
-      #pinkboard:before {
-        left: 100px;
-        transform: rotate(-45deg);
-        transform-origin: 0 100%;
-        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25),
-          0 10px 10px rgba(0, 0, 0, 0.22);
-      }
-
-      #pinkboard:after {
+        top: 0;
         left: 0;
-        transform: rotate(45deg);
-        transform-origin: 100% 100%;
+        width: 0;
+        height: 0;
+        border-left: 150px solid transparent;
+        border-right: 150px solid transparent;
+        border-top: 110px solid #eab8c0;
+        border-radius: 12px 12px 0 0;
+        transform-origin: top;
+        transition: transform 0.6s ease;
+        z-index: 3;
       }
 
-      @keyframes animate {
-        0% {
-          transform: scale(1);
+      .envelope-wrapper.opening .envelope-flap {
+        transform: rotateX(180deg);
+      }
+
+      .envelope-pocket {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 0;
+        height: 0;
+        border-left: 150px solid #f7d6db;
+        border-right: 150px solid #f7d6db;
+        border-bottom: 105px solid #f2c4cb;
+        border-top: 95px solid transparent;
+        border-radius: 0 0 12px 12px;
+        z-index: 2;
+      }
+
+      .wax-seal {
+        position: absolute;
+        top: 82px;
+        z-index: 4;
+        width: 54px;
+        height: 54px;
+        background: radial-gradient(circle at 30% 30%, #e06d7d, #a83c4c);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        box-shadow: 0 6px 15px rgba(168, 60, 76, 0.35);
+        transition:
+          transform 0.4s ease,
+          opacity 0.4s ease;
+      }
+
+      .envelope-wrapper.opening .wax-seal {
+        transform: scale(0);
+        opacity: 0;
+      }
+
+      @keyframes floatEnvelope {
+        0%,
+        100% {
+          transform: translateY(0);
         }
-        30% {
-          transform: scale(0.8);
+        50% {
+          transform: translateY(-10px);
         }
-        60% {
-          transform: scale(1.2);
+      }
+
+      /* Typewriter cursor */
+      .typing-cursor::after {
+        content: "|";
+        animation: blink 0.9s infinite;
+        color: var(--accent-rose-dark);
+        margin-left: 2px;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
         }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* Scroll reveal animation */
+      .reveal {
+        opacity: 0;
+        transform: translateY(36px);
+        transition:
+          opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal.active {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Polaroid photo cards */
+      .polaroid-card {
+        background: #ffffff;
+        padding: 14px 14px 28px;
+        border-radius: 10px;
+        box-shadow: 0 15px 35px rgba(92, 58, 62, 0.12);
+        transition:
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.45s ease;
+        position: relative;
+      }
+
+      .polaroid-card:hover {
+        transform: rotate(0deg) translateY(-8px) scale(1.03) !important;
+        box-shadow: 0 22px 45px rgba(217, 130, 142, 0.32);
+        z-index: 20;
+      }
+
+      .polaroid-img-wrap {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        border-radius: 6px;
+        background: linear-gradient(135deg, #fceae8, #f7d6db);
+      }
+
+      .polaroid-upload-hint {
+        position: absolute;
+        inset: 0;
+        background: rgba(92, 58, 62, 0.45);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+        cursor: pointer;
+        backdrop-filter: blur(2px);
+      }
+
+      .polaroid-img-wrap:hover .polaroid-upload-hint {
+        opacity: 1;
+      }
+
+      /* Spinning music disc indicator */
+      .music-disc {
+        animation: spinDisc 8s linear infinite;
+        animation-play-state: paused;
+      }
+
+      .music-disc.playing {
+        animation-play-state: running;
+      }
+
+      @keyframes spinDisc {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* Glassmorphic letter card */
+      .letter-card {
+        background: var(--card-white);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 20px 50px rgba(192, 96, 110, 0.08);
+      }
+
+      /* Decorative washi tape on Polaroid cards */
+      .washi-tape {
+        position: absolute;
+        top: -12px;
+        left: 50%;
+        transform: translateX(-50%) rotate(-2deg);
+        width: 90px;
+        height: 26px;
+        background: rgba(242, 196, 203, 0.65);
+        backdrop-filter: blur(2px);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        z-index: 5;
+      }
+
+      /* Heartbeat pulse animation */
+      .heartbeat {
+        animation: heartbeat 1.8s ease-in-out infinite;
+      }
+
+      @keyframes heartbeat {
+        0%,
         100% {
           transform: scale(1);
         }
+        15% {
+          transform: scale(1.15);
+        }
+        30% {
+          transform: scale(1);
+        }
+        45% {
+          transform: scale(1.1);
+        }
+      }
+
+      /* Custom confirmation modal */
+      .modal-backdrop {
+        opacity: 0;
+        visibility: hidden;
+        transition:
+          opacity 0.4s ease,
+          visibility 0.4s ease;
+      }
+
+      .modal-backdrop.show {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .modal-box {
+        transform: scale(0.88) translateY(20px);
+        transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .modal-backdrop.show .modal-box {
+        transform: scale(1) translateY(0);
       }
     </style>
   </head>
+  <body
+    class="no-scroll antialiased selection:bg-rose-200 selection:text-rose-900"
+  >
+    <!-- Falling petals canvas -->
+    <canvas id="petals-canvas"></canvas>
+    <!-- Heart confetti canvas -->
+    <canvas id="confetti-canvas"></canvas>
 
-  <body>
-    <div class="box">
-      <canvas id="pinkboard"></canvas>
+    <!-- Background audio player (falls back to Web Audio API piano if no source is provided) -->
+    <audio id="bg-audio" loop preload="auto">
+      <source src="suyt_nua_thi.mp3" type="audio/mpeg" />
+    </audio>
+
+    <!-- Floating music toggle button -->
+    <div class="fixed bottom-5 right-5 z-40 flex items-center gap-2">
+      <button
+        id="music-toggle"
+        title="Bật/Tắt nhạc nền"
+        class="flex items-center gap-2.5 bg-white/85 backdrop-blur-md border border-rose-200/80 shadow-lg hover:shadow-xl rounded-full py-2 pl-2 pr-4 transition-all duration-300 hover:scale-105 active:scale-95"
+      >
+        <div
+          id="music-disc"
+          class="music-disc w-9 h-9 rounded-full bg-gradient-to-tr from-[#5c3a3e] via-[#d9828e] to-[#f2c4cb] flex items-center justify-center text-white shadow-inner"
+        >
+          <i class="fa-solid fa-music text-xs"></i>
+        </div>
+        <div class="text-left leading-tight hidden sm:block">
+          <p id="music-status" class="text-[11px] font-semibold text-[#5c3a3e]">
+            Đang tắt nhạc
+          </p>
+          <p class="text-[10px] text-[#8a656a]">Suýt nữa thì</p>
+        </div>
+      </button>
     </div>
-    <script>
-      /*
-       * Settings
-       */
-      var settings = {
-        particles: {
-          length: 2000, // maximum amount of particles
-          duration: 2, // particle duration in sec
-          velocity: 100, // particle velocity in pixels/sec
-          effect: -1.3, // play with this for a nice effect
-          size: 13, // particle size in pixels
-        },
-      };
-      /*
-       * RequestAnimationFrame polyfill by Erik Möller
-       */
-      (function () {
-        var b = 0;
-        var c = ['ms', 'moz', 'webkit', 'o'];
-        for (var a = 0; a < c.length && !window.requestAnimationFrame; ++a) {
-          window.requestAnimationFrame = window[c[a] + 'RequestAnimationFrame'];
-          window.cancelAnimationFrame =
-            window[c[a] + 'CancelAnimationFrame'] ||
-            window[c[a] + 'CancelRequestAnimationFrame'];
-        }
-        if (!window.requestAnimationFrame) {
-          window.requestAnimationFrame = function (h, e) {
-            var d = new Date().getTime();
-            var f = Math.max(0, 16 - (d - b));
-            var g = window.setTimeout(function () {
-              h(d + f);
-            }, f);
-            b = d + f;
-            return g;
-          };
-        }
-        if (!window.cancelAnimationFrame) {
-          window.cancelAnimationFrame = function (d) {
-            clearTimeout(d);
-          };
-        }
-      })();
-      /*
-       * Point class
-       */
-      var Point = (function () {
-        function Point(x, y) {
-          this.x = typeof x !== 'undefined' ? x : 0;
-          this.y = typeof y !== 'undefined' ? y : 0;
-        }
-        Point.prototype.clone = function () {
-          return new Point(this.x, this.y);
-        };
-        Point.prototype.length = function (length) {
-          if (typeof length == 'undefined')
-            return Math.sqrt(this.x * this.x + this.y * this.y);
-          this.normalize();
-          this.x *= length;
-          this.y *= length;
-          return this;
-        };
-        Point.prototype.normalize = function () {
-          var length = this.length();
-          this.x /= length;
-          this.y /= length;
-          return this;
-        };
-        return Point;
-      })();
-      /*
-       * Particle class
-       */
-      var Particle = (function () {
-        function Particle() {
-          this.position = new Point();
-          this.velocity = new Point();
-          this.acceleration = new Point();
-          this.age = 0;
-        }
-        Particle.prototype.initialize = function (x, y, dx, dy) {
-          this.position.x = x;
-          this.position.y = y;
-          this.velocity.x = dx;
-          this.velocity.y = dy;
-          this.acceleration.x = dx * settings.particles.effect;
-          this.acceleration.y = dy * settings.particles.effect;
-          this.age = 0;
-        };
-        Particle.prototype.update = function (deltaTime) {
-          this.position.x += this.velocity.x * deltaTime;
-          this.position.y += this.velocity.y * deltaTime;
-          this.velocity.x += this.acceleration.x * deltaTime;
-          this.velocity.y += this.acceleration.y * deltaTime;
-          this.age += deltaTime;
-        };
-        Particle.prototype.draw = function (context, image) {
-          function ease(t) {
-            return --t * t * t + 1;
-          }
-          var size = image.width * ease(this.age / settings.particles.duration);
-          context.globalAlpha = 1 - this.age / settings.particles.duration;
-          context.drawImage(
-            image,
-            this.position.x - size / 2,
-            this.position.y - size / 2,
-            size,
-            size
-          );
-        };
-        return Particle;
-      })();
-      /*
-       * ParticlePool class
-       */
-      var ParticlePool = (function () {
-        var particles,
-          firstActive = 0,
-          firstFree = 0,
-          duration = settings.particles.duration;
 
-        function ParticlePool(length) {
-          // create and populate particle pool
-          particles = new Array(length);
-          for (var i = 0; i < particles.length; i++)
-            particles[i] = new Particle();
-        }
-        ParticlePool.prototype.add = function (x, y, dx, dy) {
-          particles[firstFree].initialize(x, y, dx, dy);
+    <!-- Envelope intro screen -->
+    <div id="envelope-overlay">
+      <div class="text-center mb-10 px-4">
+        <p class="text-xs uppercase tracking-[0.25em] text-[#a66d76] mb-2">
+          Một bức thư nhỏ
+        </p>
+        <h2 class="font-script text-4xl sm:text-5xl text-[#5c3a3e]">
+          Gửi người anh thương...
+        </h2>
+      </div>
 
-          // handle circular queue
-          firstFree++;
-          if (firstFree == particles.length) firstFree = 0;
-          if (firstActive == firstFree) firstActive++;
-          if (firstActive == particles.length) firstActive = 0;
-        };
-        ParticlePool.prototype.update = function (deltaTime) {
-          var i;
+      <div
+        id="envelope"
+        class="envelope-wrapper"
+        role="button"
+        aria-label="Mở bức thư"
+      >
+        <div class="envelope-flap"></div>
+        <div class="envelope-pocket"></div>
+        <div class="wax-seal">
+          <i class="fa-solid fa-heart text-xl heartbeat"></i>
+        </div>
+      </div>
 
-          // update active particles
-          if (firstActive < firstFree) {
-            for (i = firstActive; i < firstFree; i++)
-              particles[i].update(deltaTime);
-          }
-          if (firstFree < firstActive) {
-            for (i = firstActive; i < particles.length; i++)
-              particles[i].update(deltaTime);
-            for (i = 0; i < firstFree; i++) particles[i].update(deltaTime);
-          }
+      <button
+        id="open-letter-btn"
+        class="mt-12 px-8 py-3.5 rounded-full bg-gradient-to-r from-[#d9828e] to-[#c0606e] text-white font-medium shadow-lg shadow-rose-300/50 hover:shadow-rose-400/60 hover:-translate-y-0.5 active:scale-95 transition-all duration-300 flex items-center gap-2.5"
+      >
+        <i class="fa-regular fa-envelope-open"></i>
+        <span>Mở ra đọc em nhé</span>
+      </button>
+      <p class="text-xs text-[#8a656a] mt-4 opacity-80">
+        Hãy mở loa nhẹ một chút nhé ♪
+      </p>
+    </div>
 
-          // remove inactive particles
-          while (
-            particles[firstActive].age >= duration &&
-            firstActive != firstFree
-          ) {
-            firstActive++;
-            if (firstActive == particles.length) firstActive = 0;
-          }
-        };
-        ParticlePool.prototype.draw = function (context, image) {
-          // draw active particles
-          if (firstActive < firstFree) {
-            for (i = firstActive; i < firstFree; i++)
-              particles[i].draw(context, image);
-          }
-          if (firstFree < firstActive) {
-            for (i = firstActive; i < particles.length; i++)
-              particles[i].draw(context, image);
-            for (i = 0; i < firstFree; i++) particles[i].draw(context, image);
-          }
-        };
-        return ParticlePool;
-      })();
-      /*
-       * Putting it all together
-       */
-      (function (canvas) {
-        var context = canvas.getContext('2d'),
-          particles = new ParticlePool(settings.particles.length),
-          particleRate =
-            settings.particles.length / settings.particles.duration, // particles/sec
-          time;
-
-        // get point on heart with -PI <= t <= PI
-        function pointOnHeart(t) {
-          return new Point(
-            160 * Math.pow(Math.sin(t), 3),
-            130 * Math.cos(t) -
-              50 * Math.cos(2 * t) -
-              20 * Math.cos(3 * t) -
-              10 * Math.cos(4 * t) +
-              25
-          );
-        }
-
-        // creating the particle image using a dummy canvas
-        var image = (function () {
-          var canvas = document.createElement('canvas'),
-            context = canvas.getContext('2d');
-          canvas.width = settings.particles.size;
-          canvas.height = settings.particles.size;
-          // helper function to create the path
-          function to(t) {
-            var point = pointOnHeart(t);
-            point.x =
-              settings.particles.size / 2 +
-              (point.x * settings.particles.size) / 350;
-            point.y =
-              settings.particles.size / 2 -
-              (point.y * settings.particles.size) / 350;
-            return point;
-          }
-          // create the path
-          context.beginPath();
-          var t = -Math.PI;
-          var point = to(t);
-          context.moveTo(point.x, point.y);
-          while (t < Math.PI) {
-            t += 0.01; // baby steps!
-            point = to(t);
-            context.lineTo(point.x, point.y);
-          }
-          context.closePath();
-          // create the fill
-          context.fillStyle = '#FF5CA4';
-          context.fill();
-          // create the image
-          var image = new Image();
-          image.src = canvas.toDataURL();
-          return image;
-        })();
-
-        // render that thing!
-        function render() {
-          // next animation frame
-          requestAnimationFrame(render);
-
-          // update time
-          var newTime = new Date().getTime() / 1000,
-            deltaTime = newTime - (time || newTime);
-          time = newTime;
-
-          // clear canvas
-          context.clearRect(0, 0, canvas.width, canvas.height);
-
-          // create new particles
-          var amount = particleRate * deltaTime;
-          for (var i = 0; i < amount; i++) {
-            var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
-            var dir = pos.clone().length(settings.particles.velocity);
-            particles.add(
-              canvas.width / 2 + pos.x,
-              canvas.height / 2 - pos.y,
-              dir.x,
-              -dir.y
-            );
-          }
-
-          // update and draw particles
-          particles.update(deltaTime);
-          particles.draw(context, image);
-        }
-
-        // handle (re-)sizing of the canvas
-        function onResize() {
-          canvas.width = canvas.clientWidth;
-          canvas.height = canvas.clientHeight;
-        }
-        window.onresize = onResize;
-
-        // delay rendering bootstrap
-        setTimeout(function () {
-          onResize();
-          render();
-        }, 10);
-      })(document.getElementById('pinkboard'));
-    </script>
-    <div
-      class="center-text"
-      ,
-      style="
-        background-color: rgb(0, 0, 0);
-        width: 100%;
-        color: rgb(15, 12, 225);
-        height: 100%;
-        font-size: 31px;
-        font-style: italic;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        margin-bottom: 5px;
-        text-align: center;
-      "
+    <!-- Main landing page content -->
+    <main
+      id="main-content"
+      class="relative z-20 max-w-4xl mx-auto px-5 sm:px-8 py-14 sm:py-20 space-y-20 sm:space-y-28"
     >
-      I love you
+      <!-- 1. Hero section -->
+      <header
+        class="min-h-[75vh] flex flex-col items-center justify-center text-center relative"
+      >
+        <div
+          class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 border border-rose-200/70 text-[#a66d76] text-xs font-medium mb-6 shadow-sm"
+        >
+          <i class="fa-solid fa-feather-pointed text-[#d9828e]"></i>
+          <span>Từ tận đáy lòng</span>
+        </div>
+
+        <h1
+          class="font-script text-5xl sm:text-7xl md:text-8xl text-[#5c3a3e] leading-tight mb-6 drop-shadow-sm"
+        >
+          Gửi người anh thương...
+        </h1>
+
+        <div
+          class="max-w-xl mx-auto min-h-[72px] flex items-center justify-center"
+        >
+          <p
+            id="typewriter-text"
+            class="font-serif-vn italic text-lg sm:text-xl text-[#7d5a5f] leading-relaxed typing-cursor"
+          ></p>
+        </div>
+
+        <div class="mt-12 animate-bounce text-[#d9828e]/80">
+          <a
+            href="#loi-xin-loi"
+            aria-label="Cuộn xuống đọc thư"
+            class="flex flex-col items-center gap-1 text-xs"
+          >
+            <span>Cuộn nhẹ xuống nhé</span>
+            <i class="fa-solid fa-chevron-down"></i>
+          </a>
+        </div>
+      </header>
+
+      <!-- 2. Featured Polaroid photo -->
+      <section class="reveal flex flex-col items-center">
+        <div class="polaroid-card w-full max-w-sm -rotate-2">
+          <div class="washi-tape"></div>
+          <div class="polaroid-img-wrap aspect-[4/5]">
+            <img
+              id="main-photo"
+              src="image.jpg"
+              alt="Cô gái anh thương nhất"
+              onerror="
+                this.src =
+                  'https://placehold.co/600x750/fceae8/c0606e?text=Chon+anh+cua+em'
+              "
+              class="w-full h-full object-cover transition-transform duration-700 hover:scale-105"
+            />
+            <label for="upload-main" class="polaroid-upload-hint">
+              <i class="fa-solid fa-camera text-2xl mb-2"></i>
+              <span class="text-sm font-medium">Chạm để chọn ảnh của em</span>
+            </label>
+            <input
+              type="file"
+              id="upload-main"
+              accept="image/*"
+              class="hidden"
+              data-target="main-photo"
+            />
+          </div>
+          <div class="text-center mt-5">
+            <p class="font-script text-2xl sm:text-3xl text-[#5c3a3e]">
+              Cô gái anh thương nhất
+            </p>
+            <p class="text-xs text-[#9c7a7f] mt-1">
+              Người luôn xứng đáng nhận được sự dịu dàng
+            </p>
+          </div>
+        </div>
+        <p class="text-[11px] text-[#9c7a7f] mt-5 italic text-center">
+          <i class="fa-regular fa-lightbulb mr-1"></i>Mẹo nhỏ: Di chuột hoặc
+          chạm vào bất kỳ khung ảnh nào để thay bằng ảnh kỷ niệm của hai đứa
+          nhé.
+        </p>
+      </section>
+
+      <!-- 3. Main apology letter section -->
+      <section id="loi-xin-loi" class="reveal">
+        <div
+          class="letter-card rounded-3xl p-7 sm:p-12 md:p-14 relative overflow-hidden"
+        >
+          <!-- Decorative background quote icon -->
+          <i
+            class="fa-solid fa-quote-left absolute top-6 left-6 text-5xl text-rose-100 pointer-events-none"
+          ></i>
+
+          <div
+            class="relative z-10 space-y-6 text-[#5c3a3e] leading-[1.9] text-[15.5px] sm:text-[17px]"
+          >
+            <h2
+              class="font-serif-vn text-2xl sm:text-3xl text-[#5c3a3e] mb-6 text-center"
+            >
+              Anh xin lỗi vì đã chọn cách im lặng...
+            </h2>
+
+            <p>
+              Sau khi bình tĩnh lại và đọc kỹ mọi thứ, anh nhận ra mình đã phạm
+              một lỗi rất tệ:
+              <strong class="font-semibold text-[#a84a59]"
+                >chọn sự im lặng và tỏ thái độ thay vì nói chuyện thẳng thắn với
+                em.</strong
+              >
+            </p>
+
+            <p>
+              Lúc đó anh cứ nghĩ giữ trong lòng sẽ bớt cãi vã, nhưng anh đã sai.
+              Sự im lặng đó khiến em phải mệt mỏi, phải tự đoán ý, rồi từ đó mọi
+              hiểu lầm cứ chồng chất lên nhau và đẩy hai đứa ngày càng xa.
+            </p>
+
+            <div
+              class="bg-[#fdf2f4] border-l-4 border-[#d9828e] rounded-r-2xl p-5 my-6 italic text-[#6d484d]"
+            >
+              "Anh biết khi anh im lặng, em đã cảm thấy rất mệt mỏi và cô đơn.
+              Anh cũng thật lòng xin lỗi vì những lời nói thiếu suy nghĩ, dỗi
+              hờn lúc nóng giận đã làm em tổn thương và có cảm giác anh muốn
+              buông xuôi."
+            </div>
+
+            <p>
+              Sự thật là anh vẫn rất thương em và trân trọng mối quan hệ này,
+              không hề muốn chúng mình mất đi tiếng nói chung. Đó hoàn toàn là
+              lỗi của anh, là sự thiếu kiên nhẫn và cách đối diện mâu thuẫn chưa
+              trưởng thành của anh.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Photo gallery section -->
+      <section class="reveal space-y-8">
+        <div class="text-center">
+          <p class="text-xs uppercase tracking-[0.2em] text-[#a66d76] mb-1">
+            Trong mắt anh
+          </p>
+          <h2 class="font-script text-4xl sm:text-5xl text-[#5c3a3e]">
+            Người con gái anh luôn thương
+          </h2>
+        </div>
+
+        <div
+          class="grid grid-cols-1 sm:grid-cols-3 gap-8 sm:gap-6 items-center pt-4"
+        >
+          <!-- Photo card 1 -->
+          <div class="polaroid-card -rotate-3 sm:mt-4">
+            <div class="polaroid-img-wrap aspect-square">
+              <img
+                id="mem-1"
+                src="image1.jpg"
+                alt="Nụ cười vẫn luôn làm anh thấy bình yên"
+                onerror="
+                  this.src =
+                    'https://placehold.co/500x500/fceae8/c0606e?text=Anh+cua+em+1'
+                "
+                class="w-full h-full object-cover"
+              />
+              <label for="upload-mem-1" class="polaroid-upload-hint">
+                <i class="fa-solid fa-plus text-xl mb-1"></i>
+                <span class="text-xs">Chọn ảnh</span>
+              </label>
+              <input
+                type="file"
+                id="upload-mem-1"
+                accept="image/*"
+                class="hidden"
+                data-target="mem-1"
+              />
+            </div>
+            <p class="font-script text-xl text-center text-[#5c3a3e] mt-3">
+              Nụ cười vẫn luôn làm anh thấy bình yên
+            </p>
+          </div>
+
+          <!-- Photo card 2 -->
+          <div class="polaroid-card rotate-2 sm:-mt-4 z-10">
+            <div class="washi-tape"></div>
+            <div class="polaroid-img-wrap aspect-square">
+              <img
+                id="mem-2"
+                src="image2.jpg"
+                alt="Người xứng đáng được yêu thương nhẹ nhàng hơn"
+                onerror="
+                  this.src =
+                    'https://placehold.co/500x500/fceae8/c0606e?text=Anh+cua+em+2'
+                "
+                class="w-full h-full object-cover"
+              />
+              <label for="upload-mem-2" class="polaroid-upload-hint">
+                <i class="fa-solid fa-plus text-xl mb-1"></i>
+                <span class="text-xs">Chọn ảnh</span>
+              </label>
+              <input
+                type="file"
+                id="upload-mem-2"
+                accept="image/*"
+                class="hidden"
+                data-target="mem-2"
+              />
+            </div>
+            <p class="font-script text-xl text-center text-[#5c3a3e] mt-3">
+              Người xứng đáng được yêu thương nhẹ nhàng hơn
+            </p>
+          </div>
+
+          <!-- Photo card 3 -->
+          <div class="polaroid-card -rotate-2 sm:mt-6">
+            <div class="polaroid-img-wrap aspect-square">
+              <img
+                id="mem-3"
+                src="image3.jpg"
+                alt="Xin lỗi vì đã làm em buồn nhiều đến thế"
+                onerror="
+                  this.src =
+                    'https://placehold.co/500x500/fceae8/c0606e?text=Anh+cua+em+3'
+                "
+                class="w-full h-full object-cover"
+              />
+              <label for="upload-mem-3" class="polaroid-upload-hint">
+                <i class="fa-solid fa-plus text-xl mb-1"></i>
+                <span class="text-xs">Chọn ảnh</span>
+              </label>
+              <input
+                type="file"
+                id="upload-mem-3"
+                accept="image/*"
+                class="hidden"
+                data-target="mem-3"
+              />
+            </div>
+            <p class="font-script text-xl text-center text-[#5c3a3e] mt-3">
+              Xin lỗi vì đã làm em buồn nhiều đến thế
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Promises & commitment section -->
+      <section class="reveal space-y-8">
+        <div class="text-center max-w-xl mx-auto">
+          <p class="text-xs uppercase tracking-[0.2em] text-[#a66d76] mb-1">
+            Lời hứa từ anh
+          </p>
+          <h2 class="font-serif-vn text-2xl sm:text-3xl text-[#5c3a3e]">
+            Anh không chỉ muốn nói xin lỗi, anh muốn thay đổi
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div
+            class="letter-card rounded-2xl p-6 text-center hover:-translate-y-1.5 transition-transform duration-300"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-rose-100 text-[#c0606e] flex items-center justify-center mx-auto mb-4 text-lg"
+            >
+              <i class="fa-regular fa-comment-dots"></i>
+            </div>
+            <h3 class="font-semibold text-[#5c3a3e] mb-2">Không im lặng nữa</h3>
+            <p class="text-sm text-[#7d5a5f] leading-relaxed">
+              Khi có điều gì chưa vừa ý, anh sẽ nói thẳng với em một cách nhẹ
+              nhàng và bình tĩnh. Nếu cần thời gian suy nghĩ, anh sẽ nói rõ thay
+              vì biến mất.
+            </p>
+          </div>
+
+          <div
+            class="letter-card rounded-2xl p-6 text-center hover:-translate-y-1.5 transition-transform duration-300"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-rose-100 text-[#c0606e] flex items-center justify-center mx-auto mb-4 text-lg"
+            >
+              <i class="fa-solid fa-ear-listen"></i>
+            </div>
+            <h3 class="font-semibold text-[#5c3a3e] mb-2">
+              Lắng nghe nhiều hơn
+            </h3>
+            <p class="text-sm text-[#7d5a5f] leading-relaxed">
+              Anh sẽ học cách lắng nghe cảm xúc phía sau từng lời em nói, đặt
+              mình vào vị trí của em để thấu hiểu thay vì chỉ giữ cái tôi của
+              riêng mình.
+            </p>
+          </div>
+
+          <div
+            class="letter-card rounded-2xl p-6 text-center hover:-translate-y-1.5 transition-transform duration-300"
+          >
+            <div
+              class="w-12 h-12 rounded-full bg-rose-100 text-[#c0606e] flex items-center justify-center mx-auto mb-4 text-lg"
+            >
+              <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <h3 class="font-semibold text-[#5c3a3e] mb-2">
+              Cùng nhau giải quyết
+            </h3>
+            <p class="text-sm text-[#7d5a5f] leading-relaxed">
+              Mọi vấn đề đều là chuyện của hai đứa cùng đối mặt, không phải để
+              anh và em quay lưng lại với nhau. Anh luôn muốn nắm tay em đi
+              tiếp.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Interactive reconciliation section -->
+      <section class="reveal pb-12">
+        <div
+          class="letter-card rounded-3xl p-8 sm:p-14 text-center relative overflow-hidden"
+        >
+          <div
+            class="w-16 h-16 rounded-full bg-rose-100 flex items-center justify-center mx-auto mb-5 text-[#c0606e]"
+          >
+            <i class="fa-solid fa-heart text-2xl heartbeat"></i>
+          </div>
+
+          <h2 class="font-script text-4xl sm:text-5xl text-[#5c3a3e] mb-4">
+            Mình nói chuyện với nhau nhé, em?
+          </h2>
+          <p
+            class="text-[#7d5a5f] max-w-md mx-auto text-sm sm:text-base leading-relaxed mb-10"
+          >
+            Mọi điều anh muốn xin lỗi đều ở trên rồi. Ngay lúc này, anh đang ở
+            đầu ngõ chờ em — chỉ để trực tiếp gặp em và nói lại một lần nữa bằng
+            chính sự chân thành của mình. Em không cần vội, cũng không phải áp
+            lực gì cả. Khi nào sẵn sàng, ra gặp anh một chút nhé.
+          </p>
+
+          <!-- Action buttons -->
+          <div
+            id="interactive-area"
+            class="relative min-h-[120px] flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6"
+          >
+            <button
+              id="btn-forgive"
+              class="px-9 py-4 rounded-full bg-gradient-to-r from-[#d9828e] to-[#c0606e] text-white font-semibold text-base shadow-lg shadow-rose-300/60 hover:shadow-rose-400/70 hover:scale-105 active:scale-95 transition-all duration-300 z-10 flex items-center gap-2"
+            >
+              <i class="fa-solid fa-heart"></i>
+              <span>Ra gặp anh nhé</span>
+            </button>
+
+            <button
+              id="btn-angry"
+              class="px-7 py-3.5 rounded-full bg-white border border-rose-200 text-[#8a656a] font-medium text-sm shadow-sm hover:bg-rose-50 transition-all duration-200 flex items-center gap-2"
+            >
+              <i class="fa-regular fa-face-frown"></i>
+              <span id="btn-angry-text">Chưa muốn gặp đâu</span>
+            </button>
+          </div>
+
+          <p
+            id="plea-message"
+            class="text-xs sm:text-sm text-[#c0606e] font-medium mt-4 min-h-[24px] italic transition-all duration-300"
+          ></p>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="text-center text-xs text-[#a68388] pb-8">
+        <p>Viết bằng tất cả sự chân thành dành riêng cho em ♥</p>
+      </footer>
+    </main>
+
+    <!-- Thank-you confirmation modal -->
+    <div
+      id="thank-modal"
+      class="modal-backdrop fixed inset-0 z-50 bg-[#5c3a3e]/40 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <div
+        class="modal-box bg-white rounded-3xl p-8 sm:p-10 max-w-md w-full text-center shadow-2xl border border-rose-100 relative"
+      >
+        <div
+          class="w-20 h-20 rounded-full bg-rose-100 text-[#c0606e] flex items-center justify-center mx-auto mb-5"
+        >
+          <i class="fa-solid fa-heart text-4xl heartbeat"></i>
+        </div>
+        <h3 class="font-script text-4xl sm:text-5xl text-[#5c3a3e] mb-3">
+          Cảm ơn em đã đọc hết lòng anh
+        </h3>
+        <p class="text-[#7d5a5f] text-sm sm:text-base leading-relaxed mb-6">
+          Anh vẫn đang ở đó chờ em. Em cứ đi từ từ thôi nhé, mình ngồi nói
+          chuyện với nhau một chút.
+        </p>
+        <button
+          id="close-modal-btn"
+          class="px-7 py-3 rounded-full bg-gradient-to-r from-[#d9828e] to-[#c0606e] text-white text-sm font-medium shadow-md hover:shadow-lg hover:scale-105 transition-all"
+        >
+          Anh đợi em ♥
+        </button>
+      </div>
     </div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        // Prevent browsers from restoring a scrolled position on reload
+        if ("scrollRestoration" in history) {
+          history.scrollRestoration = "manual";
+        }
+        window.scrollTo(0, 0);
+
+        const OPENING_MESSAGE =
+          "Có những điều anh chưa từng nói ra bằng lời, nhưng hôm nay anh muốn em biết: anh thật sự xin lỗi và anh rất thương em.";
+
+        const PLEA_LINES = [
+          "Anh biết em vẫn còn buồn, cho anh xin lỗi nhé...",
+          "Đừng ở một mình lâu quá, ra nói chuyện với anh một chút thôi.",
+          "Anh hứa lần này sẽ chỉ ngồi lắng nghe em thôi.",
+          "Anh vẫn đang ở đầu ngõ chờ em đây...",
+          "Ra gặp anh một chút nhé, em.",
+        ];
+
+        const PIANO_CHORDS = [
+          [349.23, 440.0, 523.25], // F
+          [392.0, 493.88, 587.33], // G
+          [329.63, 392.0, 493.88], // Em
+          [220.0, 329.63, 392.0], // Am
+          [293.66, 349.23, 440.0], // Dm
+          [392.0, 493.88, 523.25], // G/C
+          [261.63, 329.63, 392.0], // C
+          [261.63, 329.63, 493.88], // Cmaj7
+        ];
+
+        const HEART_COLORS = [
+          "#e06d7d",
+          "#f2a6b3",
+          "#ffccd5",
+          "#d9828e",
+          "#fff0f3",
+        ];
+
+        /* ---------------------------------------------------------
+         * 1. Background Audio (HTML5 Audio + Web Audio Piano fallback)
+         * --------------------------------------------------------- */
+        const initAudioController = () => {
+          const bgAudio = document.getElementById("bg-audio");
+          const musicToggle = document.getElementById("music-toggle");
+          const musicDisc = document.getElementById("music-disc");
+          const musicStatus = document.getElementById("music-status");
+
+          const hasCustomAudio = Boolean(bgAudio.querySelector("source"));
+          let isPlaying = false;
+          let audioCtx = null;
+          let melodyInterval = null;
+
+          const playPianoNote = (freq, duration = 1.6, volume = 0.06) => {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            const filter = audioCtx.createBiquadFilter();
+
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+            filter.type = "lowpass";
+            filter.frequency.setValueAtTime(900, audioCtx.currentTime);
+
+            gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(
+              volume,
+              audioCtx.currentTime + 0.08,
+            );
+            gain.gain.exponentialRampToValueAtTime(
+              0.0001,
+              audioCtx.currentTime + duration,
+            );
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+          };
+
+          const startAmbientPiano = () => {
+            if (!audioCtx) {
+              audioCtx = new (
+                window.AudioContext || window.webkitAudioContext
+              )();
+            }
+            if (audioCtx.state === "suspended") {
+              audioCtx.resume();
+            }
+
+            let step = 0;
+            const playStep = () => {
+              const chord = PIANO_CHORDS[step % PIANO_CHORDS.length];
+              chord.forEach((freq, idx) => {
+                setTimeout(() => playPianoNote(freq, 2.2, 0.035), idx * 240);
+              });
+              step++;
+            };
+
+            playStep();
+            melodyInterval = setInterval(playStep, 2600);
+          };
+
+          const stopAmbientPiano = () => {
+            if (melodyInterval) {
+              clearInterval(melodyInterval);
+              melodyInterval = null;
+            }
+          };
+
+          const updateUI = (playing) => {
+            isPlaying = playing;
+            musicDisc.classList.toggle("playing", playing);
+            musicStatus.textContent = playing
+              ? "Đang phát nhạc"
+              : "Đang tắt nhạc";
+          };
+
+          const startMusic = () => {
+            if (isPlaying) return;
+            if (hasCustomAudio) {
+              bgAudio.volume = 0.4;
+              bgAudio.play().catch(() => {});
+            } else {
+              startAmbientPiano();
+            }
+            updateUI(true);
+          };
+
+          const toggleMusic = () => {
+            if (isPlaying) {
+              if (hasCustomAudio) bgAudio.pause();
+              else stopAmbientPiano();
+              updateUI(false);
+            } else {
+              startMusic();
+            }
+          };
+
+          musicToggle.addEventListener("click", toggleMusic);
+          return { startMusic };
+        };
+
+        /* ---------------------------------------------------------
+         * 2. Envelope Intro & Typewriter Effect
+         * --------------------------------------------------------- */
+        const initEnvelope = (onOpenAudio) => {
+          const overlay = document.getElementById("envelope-overlay");
+          const envelope = document.getElementById("envelope");
+          const openBtn = document.getElementById("open-letter-btn");
+          const typewriterEl = document.getElementById("typewriter-text");
+          let isOpened = false;
+
+          const runTypewriter = (text, element, speed = 42) => {
+            let index = 0;
+            element.textContent = "";
+            const timer = setInterval(() => {
+              if (index < text.length) {
+                element.textContent += text.charAt(index++);
+              } else {
+                clearInterval(timer);
+              }
+            }, speed);
+          };
+
+          const openLetter = () => {
+            if (isOpened) return;
+            isOpened = true;
+
+            // Reset scroll to the top and unlock page scrolling
+            window.scrollTo({ top: 0, behavior: "instant" });
+            document.documentElement.classList.remove("no-scroll");
+            document.body.classList.remove("no-scroll");
+
+            envelope.classList.add("opening");
+            onOpenAudio();
+
+            setTimeout(() => {
+              overlay.classList.add("opened");
+              setTimeout(() => {
+                runTypewriter(OPENING_MESSAGE, typewriterEl, 42);
+              }, 400);
+            }, 650);
+          };
+
+          envelope.addEventListener("click", openLetter);
+          openBtn.addEventListener("click", openLetter);
+        };
+
+        /* ---------------------------------------------------------
+         * 3. Falling Petals Canvas Animation
+         * --------------------------------------------------------- */
+        const initPetalsCanvas = () => {
+          const canvas = document.getElementById("petals-canvas");
+          const ctx = canvas.getContext("2d");
+
+          const resize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+          };
+          window.addEventListener("resize", resize);
+          resize();
+
+          class Petal {
+            constructor() {
+              this.reset(true);
+            }
+
+            reset(randomY = false) {
+              this.x = Math.random() * canvas.width;
+              this.y = randomY ? Math.random() * canvas.height : -20;
+              this.size = 6 + Math.random() * 8;
+              this.speedY = 0.6 + Math.random() * 1.1;
+              this.speedX = -0.5 + Math.random();
+              this.rotation = Math.random() * Math.PI * 2;
+              this.rotSpeed = (Math.random() - 0.5) * 0.03;
+              this.opacity = 0.35 + Math.random() * 0.4;
+              this.color = Math.random() > 0.5 ? "#f4bcc4" : "#fae0e4";
+            }
+
+            update() {
+              this.y += this.speedY;
+              this.x += this.speedX + Math.sin(this.y * 0.015) * 0.4;
+              this.rotation += this.rotSpeed;
+              if (this.y > canvas.height + 20) this.reset(false);
+            }
+
+            draw() {
+              ctx.save();
+              ctx.translate(this.x, this.y);
+              ctx.rotate(this.rotation);
+              ctx.globalAlpha = this.opacity;
+              ctx.fillStyle = this.color;
+              ctx.beginPath();
+              ctx.ellipse(0, 0, this.size, this.size * 0.6, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+
+          const petals = Array.from({ length: 28 }, () => new Petal());
+
+          const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            petals.forEach((petal) => {
+              petal.update();
+              petal.draw();
+            });
+            requestAnimationFrame(animate);
+          };
+          animate();
+        };
+
+        /* ---------------------------------------------------------
+         * 4. Scroll Reveal Observer
+         * --------------------------------------------------------- */
+        const initScrollReveal = () => {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("active");
+                }
+              });
+            },
+            { threshold: 0.15 },
+          );
+
+          document
+            .querySelectorAll(".reveal")
+            .forEach((el) => observer.observe(el));
+        };
+
+        /* ---------------------------------------------------------
+         * 5. Local Image Preview / Upload
+         * --------------------------------------------------------- */
+        const initImageUploads = () => {
+          document.querySelectorAll('input[type="file"]').forEach((input) => {
+            input.addEventListener("change", (e) => {
+              const file = e.target.files[0];
+              if (!file) return;
+
+              const targetId = e.target.getAttribute("data-target");
+              const imgEl = document.getElementById(targetId);
+              if (!imgEl) return;
+
+              const reader = new FileReader();
+              reader.onload = (event) => {
+                imgEl.src = event.target.result;
+              };
+              reader.readAsDataURL(file);
+            });
+          });
+        };
+
+        /* ---------------------------------------------------------
+         * 6. Heart Confetti Canvas Animation
+         * --------------------------------------------------------- */
+        const initConfetti = () => {
+          const canvas = document.getElementById("confetti-canvas");
+          const ctx = canvas.getContext("2d");
+          let particles = [];
+          let isRunning = false;
+
+          const resize = () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+          };
+          window.addEventListener("resize", resize);
+          resize();
+
+          const drawHeart = (p) => {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rotation);
+            ctx.globalAlpha = Math.max(0, p.alpha);
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+
+            const topCurveHeight = p.size * 0.3;
+            ctx.moveTo(0, topCurveHeight);
+            ctx.bezierCurveTo(
+              0,
+              0,
+              -p.size / 2,
+              0,
+              -p.size / 2,
+              topCurveHeight,
+            );
+            ctx.bezierCurveTo(
+              -p.size / 2,
+              (p.size + topCurveHeight) / 2,
+              0,
+              (p.size + topCurveHeight) / 1.4,
+              0,
+              p.size,
+            );
+            ctx.bezierCurveTo(
+              0,
+              (p.size + topCurveHeight) / 1.4,
+              p.size / 2,
+              (p.size + topCurveHeight) / 2,
+              p.size / 2,
+              topCurveHeight,
+            );
+            ctx.bezierCurveTo(p.size / 2, 0, 0, 0, 0, topCurveHeight);
+            ctx.fill();
+            ctx.restore();
+          };
+
+          const animate = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Iterate backwards to safely remove expired particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+              const p = particles[i];
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += p.gravity;
+              p.rotation += p.rotSpeed;
+              p.alpha -= 0.008;
+
+              if (p.alpha <= 0) {
+                particles.splice(i, 1);
+              } else {
+                drawHeart(p);
+              }
+            }
+
+            if (particles.length > 0) {
+              requestAnimationFrame(animate);
+            } else {
+              isRunning = false;
+            }
+          };
+
+          return () => {
+            for (let i = 0; i < 90; i++) {
+              particles.push({
+                x: canvas.width / 2,
+                y: canvas.height * 0.65,
+                vx: (Math.random() - 0.5) * 14,
+                vy: -Math.random() * 14 - 5,
+                size: 6 + Math.random() * 8,
+                color:
+                  HEART_COLORS[Math.floor(Math.random() * HEART_COLORS.length)],
+                alpha: 1,
+                gravity: 0.25,
+                rotation: Math.random() * Math.PI * 2,
+                rotSpeed: (Math.random() - 0.5) * 0.15,
+              });
+            }
+
+            if (!isRunning) {
+              isRunning = true;
+              animate();
+            }
+          };
+        };
+
+        /* ---------------------------------------------------------
+         * 7. Reconciliation Buttons & Thank-You Modal
+         * --------------------------------------------------------- */
+        const initInteractions = (launchConfetti) => {
+          const btnForgive = document.getElementById("btn-forgive");
+          const btnAngry = document.getElementById("btn-angry");
+          const btnAngryText = document.getElementById("btn-angry-text");
+          const pleaMessage = document.getElementById("plea-message");
+          const thankModal = document.getElementById("thank-modal");
+          const closeModalBtn = document.getElementById("close-modal-btn");
+          let angryCount = 0;
+
+          const dodgeAngryButton = () => {
+            angryCount++;
+            pleaMessage.textContent =
+              PLEA_LINES[angryCount % PLEA_LINES.length];
+
+            const maxMoveX = Math.min(120, window.innerWidth / 4);
+            const maxMoveY = 40;
+            const moveX = (Math.random() - 0.5) * 2 * maxMoveX;
+            const moveY = (Math.random() - 0.5) * 2 * maxMoveY;
+
+            // Shrink and slightly fade the secondary button on each click
+            const angryScale = Math.max(0.35, 1 - angryCount * 0.12);
+            const angryOpacity = Math.max(0.4, 1 - angryCount * 0.1);
+            btnAngry.style.transform = `translate(${moveX}px, ${moveY}px) scale(${angryScale})`;
+            btnAngry.style.opacity = angryOpacity;
+
+            // Gently enlarge the primary button to draw focus
+            const forgiveScale = Math.min(1.25, 1 + angryCount * 0.05);
+            btnForgive.style.transform = `scale(${forgiveScale})`;
+
+            if (angryCount >= 4) {
+              btnAngryText.textContent = "Ra gặp anh nhé";
+            } else if (angryCount >= 2) {
+              btnAngryText.textContent = "Đừng trốn anh nữa mà...";
+            }
+          };
+
+          btnAngry.addEventListener("click", dodgeAngryButton);
+
+          btnForgive.addEventListener("click", () => {
+            launchConfetti();
+            setTimeout(() => {
+              thankModal.classList.add("show");
+            }, 350);
+          });
+
+          closeModalBtn.addEventListener("click", () => {
+            thankModal.classList.remove("show");
+          });
+        };
+
+        // Bootstrap all modules
+        const { startMusic } = initAudioController();
+        const launchHeartConfetti = initConfetti();
+        initEnvelope(startMusic);
+        initPetalsCanvas();
+        initScrollReveal();
+        initImageUploads();
+        initInteractions(launchHeartConfetti);
+      })();
+    </script>
   </body>
 </html>
